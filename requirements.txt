@@ -1,0 +1,6 @@
+google-ai-agents
+google-generativeai
+google-ai-generativelanguage
+fastapi
+uvicorn
+python-dotenv
