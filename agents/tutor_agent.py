@@ -1,18 +1,11 @@
-import google.generativeai as genai
+"""Tutor Agent using Gemini via shared model wrapper."""
 
-def build_tutor_agent(api_key: str):
-    """
-    Tutor Agent using Gemini Flash.
-    """
-    genai.configure(api_key=api_key)
-    model = genai.GenerativeModel(model_name="gemini-2.0-flash")
+from model import model
 
+
+def build_tutor_agent():
     class Tutor:
-        def __init__(self, model):
-            self.model = model
+        def generate_response(self, prompt: str) -> str:
+            return model.generate(prompt)
 
-        def generate_response(self, prompt):
-            result = self.model.generate_content(prompt)
-            return result.text
-
-    return Tutor(model)
+    return Tutor()

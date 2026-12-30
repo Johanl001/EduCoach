@@ -1,26 +1,18 @@
-import google.generativeai as genai
-from mcp_tools.get_student_profile import get_student_profile
-from mcp_tools.query_curriculum import query_curriculum
-from mcp_tools.grade_answer import grade_answer
-from mcp_tools.calendar_api import get_upcoming_events
+"""Planner Agent using Gemini via shared model wrapper."""
+
+from model import model
 
 
-def build_planner_agent(api_key: str):
+def build_planner_agent():
+    """Build the planner agent.
+
+    The model is configured centrally via GEMINI_MODEL env var
+    (default: gemini-3.8-flash). No API key is passed here because
+    the shared client in model.py handles authentication.
     """
-    Planner Agent using Gemini Flash with basic functionality.
-    """
-    # Configure the API key
-    genai.configure(api_key=api_key)
-    
-    # Create the model
-    model = genai.GenerativeModel(model_name="gemini-2.0-flash")
-    
+
     class Planner:
-        def __init__(self, model):
-            self.model = model
+        def generate(self, prompt: str) -> str:
+            return model.generate(prompt)
 
-        def generate(self, prompt):
-            result = self.model.generate_content(prompt)
-            return result.text
-
-    return Planner(model)
+    return Planner()
