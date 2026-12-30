@@ -1,6 +1,4 @@
-google-ai-agents
-google-generativeai
-google-ai-generativelanguage
+google-genai
 fastapi
 uvicorn
 python-dotenv
