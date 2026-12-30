@@ -62,14 +62,17 @@ def query_curriculum(subject: str, grade_level: int, topic: str = "") -> List[Di
         }
     }
     
+    # Normalize subject to title case for case-insensitive lookup
+    normalized_subject = subject.strip().title()
+
     # Return matching curriculum items
-    if subject in curriculum_data and grade_level in curriculum_data[subject]:
+    if normalized_subject in curriculum_data and grade_level in curriculum_data[normalized_subject]:
         if topic:
             # Filter by topic if provided
-            return [item for item in curriculum_data[subject][grade_level] 
+            return [item for item in curriculum_data[normalized_subject][grade_level]
                    if topic.lower() in item["title"].lower() or topic.lower() in item["description"].lower()]
-        return curriculum_data[subject][grade_level]
-    
+        return curriculum_data[normalized_subject][grade_level]
+
     return []
 
 def list_available_subjects() -> List[str]:

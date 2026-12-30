@@ -1,30 +1,46 @@
 from typing import List, Dict, Any, Optional
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
-# For this MVP, we'll simulate a calendar system using in-memory storage
-# In a full implementation, this would integrate with Google Calendar API or similar
+
+def _ensure_aware(dt: datetime) -> datetime:
+    """Ensure a datetime is timezone-aware; assume UTC if naive."""
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt
+
 
 class CalendarAPI:
     def __init__(self):
         self.events = []
-    
-    def schedule_study_session(self, student_id: str, subject: str, topic: str, 
+
+    def schedule_study_session(self, student_id: str, subject: str, topic: str,
                               start_time: datetime, duration_minutes: int) -> Dict[str, Any]:
         """
         Schedule a study session for a student.
-        
+
         Args:
             student_id (str): Unique identifier for the student
             subject (str): Subject of the study session
             topic (str): Topic to study
-            start_time (datetime): Start time of the session
-            duration_minutes (int): Duration of the session in minutes
-            
+            start_time (datetime): Start time of the session (must be future, timezone-aware)
+            duration_minutes (int): Duration of the session in minutes (must be positive)
+
         Returns:
             Dict[str, Any]: Scheduled event details
+
+        Raises:
+            ValueError: If duration is not positive or start_time is in the past
         """
+        if duration_minutes <= 0:
+            raise ValueError("duration_minutes must be positive")
+
+        start_time = _ensure_aware(start_time)
+        now = datetime.now(timezone.utc)
+        if start_time <= now:
+            raise ValueError("start_time must be in the future")
+
         end_time = start_time + timedelta(minutes=duration_minutes)
-        
+
         event = {
             "id": len(self.events) + 1,
             "student_id": student_id,
@@ -35,84 +51,81 @@ class CalendarAPI:
             "duration_minutes": duration_minutes,
             "status": "scheduled"
         }
-        
+
         self.events.append(event)
         return event
-    
-    def get_student_schedule(self, student_id: str, start_date: Optional[datetime] = None, 
+
+    def get_student_schedule(self, student_id: str, start_date: Optional[datetime] = None,
                            end_date: Optional[datetime] = None) -> List[Dict[str, Any]]:
         """
         Get a student's scheduled study sessions.
-        
+
         Args:
             student_id (str): Unique identifier for the student
-            start_date (datetime): Start date for filtering (optional)
-            end_date (datetime): End date for filtering (optional)
-            
+            start_date (datetime): Start date for filtering (optional, timezone-aware)
+            end_date (datetime): End date for filtering (optional, timezone-aware)
+
         Returns:
             List[Dict[str, Any]]: List of scheduled events
         """
         student_events = [event for event in self.events if event["student_id"] == student_id]
-        
+
         if start_date:
-            student_events = [event for event in student_events 
-                            if datetime.fromisoformat(event["start_time"]) >= start_date]
-        
+            start_date = _ensure_aware(start_date)
+            student_events = [event for event in student_events
+                            if _ensure_aware(datetime.fromisoformat(event["start_time"])) >= start_date]
+
         if end_date:
-            student_events = [event for event in student_events 
-                            if datetime.fromisoformat(event["start_time"]) <= end_date]
-        
+            end_date = _ensure_aware(end_date)
+            student_events = [event for event in student_events
+                            if _ensure_aware(datetime.fromisoformat(event["start_time"])) <= end_date]
+
         return student_events
-    
-    def cancel_event(self, event_id: int) -> bool:
+
+    def cancel_event(self, event_id: int, student_id: Optional[str] = None) -> bool:
         """
         Cancel a scheduled event.
-        
+
         Args:
             event_id (int): ID of the event to cancel
-            
+            student_id (str): Optional student ID to verify ownership
+
         Returns:
             bool: True if event was canceled, False if not found
         """
         for i, event in enumerate(self.events):
             if event["id"] == event_id:
+                if student_id is not None and event["student_id"] != student_id:
+                    return False
                 event["status"] = "cancelled"
                 return True
         return False
 
+
 def get_upcoming_events(days_ahead: int = 7) -> List[Dict[str, Any]]:
     """
     Retrieve upcoming academic events within a specified number of days.
-    
+
+    Returns actual scheduled events from the calendar, not sample data.
+
     Args:
         days_ahead (int): Number of days to look ahead for events (default: 7)
-        
+
     Returns:
         List[Dict]: List of upcoming events
     """
-    # Placeholder implementation
-    # In a real implementation, this would connect to a calendar service
-    
-    # For now, returning sample data
-    today = datetime.now()
-    return [
-        {
-            "event_id": "1",
-            "title": "Math Midterm Exam",
-            "description": "Midterm exam for Math course",
-            "start_time": (today + timedelta(days=3)).isoformat(),
-            "end_time": (today + timedelta(days=3, hours=2)).isoformat(),
-            "course": "Math"
-        },
-        {
-            "event_id": "2",
-            "title": "Science Project Due",
-            "description": "Submission deadline for Science project",
-            "start_time": (today + timedelta(days=5)).isoformat(),
-            "end_time": (today + timedelta(days=5)).isoformat(),
-            "course": "Science"
-        }
-    ]
+    now = datetime.now(timezone.utc)
+    cutoff = now + timedelta(days=days_ahead)
+
+    upcoming = []
+    for event in calendar.events:
+        if event["status"] != "scheduled":
+            continue
+        start_time = _ensure_aware(datetime.fromisoformat(event["start_time"]))
+        if now <= start_time <= cutoff:
+            upcoming.append(event)
+
+    return upcoming
 
 # Global calendar instance for the application
 calendar = CalendarAPI()
