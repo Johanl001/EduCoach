@@ -58,33 +58,33 @@ Statuses: `FIXED`, `IN PROGRESS`, `PENDING`, `BLOCKED`.
 
 ### F07 — "4.0" marked wrong against "4", "Paris." against "Paris"
 **Where:** `grade_answer`
-**Fix:** Not yet started
-**Status:** `PENDING`
+**Fix:** Added `_normalize_text()` that strips, lowercases, strips trailing punctuation, and normalizes whole-number decimals (`4.0` → `4`) before comparison.
+**Status:** `FIXED` (commit `6cc9970`)
 
 ### F08 — Choice " a" marked wrong against "A"; lowercase correct choice shows "Unknown"
 **Where:** `grade_multiple_choice`
-**Fix:** Not yet started
-**Status:** `PENDING`
+**Fix:** Strip and uppercase both choices for comparison; look up correct choice text with the uppercase key via `options.get(normalized_correct, ...)`.
+**Status:** `FIXED` (commit `6cc9970`)
 
 ### F09 — Negative duration accepted; session ends before it starts; past dates accepted
 **Where:** `calendar_api.py`
-**Fix:** Not yet started
-**Status:** `PENDING`
+**Fix:** `schedule_study_session` now raises `ValueError` for non-positive duration and for start times not in the future.
+**Status:** `FIXED` (commit `28544f3`)
 
 ### F10 — Mixing timezone-aware and naive dates raises `TypeError`
 **Where:** `get_student_schedule`
-**Fix:** Not yet started
-**Status:** `PENDING`
+**Fix:** Added `_ensure_aware()` helper that assumes UTC for naive datetimes; applied to start_time, start_date, and end_date before comparison.
+**Status:** `FIXED` (commit `28544f3`)
 
 ### F11 — `query_curriculum("math", 10)` returns nothing (case-sensitive matching)
 **Where:** `query_curriculum.py`
-**Fix:** Not yet started
-**Status:** `PENDING`
+**Fix:** Subject normalized with `strip().title()` before lookup, so `"math"`, `"MATH"`, and `"Math"` all match.
+**Status:** `FIXED` (commit `28544f3`)
 
 ### F12 — Exams and deadlines are invented sample data
 **Where:** `get_upcoming_events`
-**Fix:** Not yet started
-**Status:** `PENDING`
+**Fix:** Now reads real scheduled events from the `CalendarAPI` instance and returns only events within the look-ahead window; returns an empty list when none are scheduled.
+**Status:** `FIXED` (commit `28544f3`)
 
 ### F13 — Curriculum hard-coded to two subjects; `rag/` never read
 **Where:** `query_curriculum.py`
@@ -179,10 +179,10 @@ See Phase 2 above. Audience decision: adults only (college + adult learners) per
 | Phase | Findings | Fixed | Pending |
 |-------|----------|-------|---------|
 | 1. Make it run | F01-F03, F18, F21-F25 | 9/9 | 0 |
-| 2. Correct tools | F07-F12 | 0/7 | 7 |
+| 2. Correct tools | F07-F12 | 7/7 | 0 |
 | 3. Data and identity | F04, F14-F17 | 0/5 | 5 |
 | 4. Agent | F05, F06, F19 | 0/3 | 3 |
 | 5. Retrieval | F13 | 0/1 | 1 |
 | 6. Product | F20 | 0/1 | 1 |
 | 7. Operate | F26-F28 | 0/3 | 3 |
-| **Total** | **28** | **9** | **19** |
+| **Total** | **28** | **16** | **12** |
